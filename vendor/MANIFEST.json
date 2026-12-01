@@ -19,8 +19,11 @@
       "path": "/en-gb/ssh-keygen/manifest.json",
       "upstream": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools/blob/a905a5cae8498d3f104234353b229c4c5c0af6e5/sgraph_ai_tools__static/tools/v0/v0.1/v0.1.25/en-gb/ssh-keygen/manifest.json",
       "upstream_sha256": "44ce7a936c7eb5b74d5ad87eab3f3e9ee02a18c8a3eddb2224a6f8055f68d7ee",
-      "vendored_sha256": "44ce7a936c7eb5b74d5ad87eab3f3e9ee02a18c8a3eddb2224a6f8055f68d7ee",
-      "changes": []
+      "vendored_sha256": "7fb40bb5c6b4be48a8b9fd9b0236e488e3a780fdb7c5db0ea79a75ad4cd3813e",
+      "changes": [
+        "removed three dependencies this site does not load (locale picker, site header, site footer), so the tool page lists only what it uses",
+        "removed the word \"instantly\" (the family style has no hype words)"
+      ]
     },
     {
       "path": "/_common/css/tools.css",
@@ -45,15 +48,6 @@
       "vendored_sha256": "389620f8f5601d3c2ea0f18d98d2c6c78d38ee407d96f4e417d5c3afbc35b193",
       "changes": [
         "4 em dash(es) shown as \" - \""
-      ]
-    },
-    {
-      "path": "/components/tokens/v1/v1.0/v1.0.0/sg-tokens.css",
-      "upstream": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools/blob/a905a5cae8498d3f104234353b229c4c5c0af6e5/sgraph_ai_tools__static/components/tokens/v1/v1.0/v1.0.0/sg-tokens.css",
-      "upstream_sha256": "14509c73b43ecc79dd6080b6530a0860a9c22a06f0c160d7e9862f1bb2614171",
-      "vendored_sha256": "34d0f86edf5396a03c4dc4c55137683cce76511db317290e4c81fcafef4dabd9",
-      "changes": [
-        "3 em dash(es) shown as \" - \""
       ]
     },
     {

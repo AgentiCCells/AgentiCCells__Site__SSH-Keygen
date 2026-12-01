@@ -20,14 +20,15 @@ The tool is copied from [SGraph-AI__Tools](https://github.com/the-cyber-boardroo
 
 ## Fork and run your own
 
-You need Node 22 and git to build. The site itself has no dependencies. The privacy check and the share card also need Playwright with Chromium; the signature check needs `ssh-keygen` (OpenSSH 8.2 or later).
+You need Node 22 and git to build. The site itself has no dependencies. Two check tools need Playwright with Chromium: the privacy check and the share card. Install them outside the site with `npm install --no-save playwright` then `npx playwright install chromium`. The signature check needs `ssh-keygen` (OpenSSH 8.2 or later).
 
 1. **Fork** this repository on GitHub, or clone it: `git clone https://github.com/AgentiCCells/AgentiCCells__Site__SSH-Keygen`.
 2. **Change** these:
-   - `site.config.json`: `domain` (your host name), `hub` (or drop the link), `name` and `card_line`.
+   - `site.config.json`: `domain` (your host name), `hub` (or remove the key to drop the links to the hub), `name`, `card_line` and `css_fixes`.
+   - `content/*.md`: the pages use `{{DOMAIN}}`, `{{REPO}}` and `{{HUB}}`, filled in from `site.config.json` and `hub.json`. The FAQ's "Who made this?" answer names the AgentiCCells team and Dinis Cruz; rewrite it for your own.
    - `hub.json`: `live_address`, `version_from`, `repository` and `owner`. Pages take the source links from `repository`. The validator checks `owner` is AgentiCCells; change that line in `scripts/validate.mjs` for your own organisation.
    - The share card: run `node scripts/share-card.mjs` after changing the domain.
-   - `team/keys.json`: the signed-commit check trusts only the keys listed there. Publish your own key (`sgit pki keygen`, then `sgit pki export`), commit it, and set `TRUSTED_BASE` in `scripts/check-signatures.mjs` and `CHECKER_COMMIT` in `scripts/release.sh` and `.github/workflows/pages.yml` to your commits.
+   - `team/keys.json`: the signed-commit check trusts only the keys listed there. Publish your own key, commit it, and set `TRUSTED_BASE` in `scripts/check-signatures.mjs` and `CHECKER_COMMIT` in `scripts/release.sh` and `.github/workflows/pages.yml` to your commits. The entry format is the public bundle that `sgit pki export` prints (sgit is the SGraph command-line tool); any ECDSA P-256 public key in PEM form under `bundle.sign` works, with the matching private key set as git's `user.signingkey` and `gpg.format ssh`.
 3. **Build** and check: `node scripts/build.mjs`, then `node scripts/privacy-check.mjs --write` (records the request list shown on /how-to-check/), then `node scripts/build.mjs` again, `node scripts/validate.mjs` and `node scripts/leak-scan.mjs`. Serve `_site/` with any static server, for example `python3 -m http.server -d _site`. The tool needs HTTPS or localhost.
 4. **Update the tool** (optional): clone SGraph-AI__Tools, check out the commit in `vendor/vendor.json` (or change it there and review the edits), and run `node scripts/vendor.mjs <path>`.
 5. **Deploy**: `_site/` is plain files; any static host works. On GitHub Pages, set Pages to "GitHub Actions", set your custom domain in the Pages settings with a CNAME record pointing to `<owner>.github.io`, and push to `dev`.

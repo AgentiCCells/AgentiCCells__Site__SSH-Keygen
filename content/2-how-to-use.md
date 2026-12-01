@@ -15,22 +15,31 @@ order: 2
 
 ## Save the private key
 
-1. Select **Download** under Private Key. Your browser saves a file called `id_ed25519`.
-2. Move it into your SSH folder and make it readable only by you. On macOS or Linux:
+1. Select **Download** under Private Key. The tool names the file `id_ed25519` (some browsers may add `.txt`; if so, remove it).
+2. Check whether you already have a key with that name, because the next step must not replace it:
+
+```
+ls ~/.ssh/id_ed25519
+```
+
+If that file exists, use a new name, such as `id_ed25519_new`, in the commands below.
+
+3. Move the key into your SSH folder and make it readable only by you. On macOS or Linux:
 
 ```
 mkdir -p ~/.ssh
-mv ~/Downloads/id_ed25519 ~/.ssh/id_ed25519
+chmod 700 ~/.ssh
+mv -n ~/Downloads/id_ed25519 ~/.ssh/id_ed25519
 chmod 600 ~/.ssh/id_ed25519
 ```
 
-3. Add a passphrase, because the tool makes the key without one:
+4. Add a passphrase, because the tool makes the key without one:
 
 ```
 ssh-keygen -p -f ~/.ssh/id_ed25519
 ```
 
-4. Check the key loads and matches the public key the tool showed:
+5. Check the key loads. The first two parts of what it prints (`ssh-ed25519` and the long key) should match the public key the tool showed; the comment is not stored in the private key, so it is not printed:
 
 ```
 ssh-keygen -y -f ~/.ssh/id_ed25519

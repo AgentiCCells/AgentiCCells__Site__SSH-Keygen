@@ -23,10 +23,10 @@ const pages = readdirSync('content').filter((f) => f.endsWith('.md')).sort().map
 }).sort((a, b) => a.order - b.order);
 
 const navItems = [...pages.map((p) => [p.path, p.nav]).slice(0, 1), [cfg.tool_page, 'Use the tool'], ...pages.slice(1).map((p) => [p.path, p.nav])];
-const navHtml = (cls) => `<header class="${cls}"><div class="wrap"><a class="brand" href="/">${esc(cfg.name)}</a><nav>${navItems.slice(1).map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}<a href="${cfg.hub}/">All tools</a></nav></div></header>`;
+const navHtml = (cls) => `<header class="${cls}"><div class="wrap"><a class="brand" href="/">${esc(cfg.name)}</a><nav>${navItems.slice(1).map(([h, t]) => `<a href="${h}">${esc(t)}</a>`).join('')}${cfg.hub ? `<a href="${cfg.hub}/">All tools</a>` : ''}</nav></div></header>`;
 const footHtml = (cls) => `<footer class="${cls}"><div class="wrap">
 <p>${PROMISE} <a href="/how-to-check/">How to check</a>.</p>
-<p>Part of <a href="${cfg.hub}/">Tools</a>, a family of single-purpose browser tools. Version __VERSION__ · <a href="${repo}">Source</a> · Code Apache-2.0, text CC BY 4.0 · The tool is from <a href="${cfg.upstream.source}">SGraph-AI__Tools</a> (Apache-2.0) at commit <code>${cfg.upstream.commit.slice(0, 7)}</code>; <a href="${repo}/blob/dev/vendor/MANIFEST.json">every change we made</a>.</p>
+<p>${cfg.hub ? `Part of <a href="${cfg.hub}/">Tools</a>, a family of single-purpose browser tools. ` : ''}Version __VERSION__ · <a href="${repo}">Source</a> · Code Apache-2.0, text CC BY 4.0 · The tool is from <a href="${cfg.upstream.source}">SGraph-AI__Tools</a> (Apache-2.0) at commit <code>${cfg.upstream.commit.slice(0, 7)}</code>; <a href="${repo}/blob/dev/vendor/MANIFEST.json">every change we made</a>.</p>
 </div></footer>`;
 const metaHtml = (path, title, description) => `<link rel="canonical" href="${origin}${path}">
 <meta property="og:type" content="website">
@@ -66,6 +66,28 @@ export function md(src, base = 1) {
   return out.join('\n');
 }
 
+// Every change from upstream, for {{CHANGES}} on How it works: the vendor edits (vendor/vendor.json and
+// vendor/MANIFEST.json), what the build adds to the tool page (below), and this site's CSS fixes (site.config.json).
+export const FRAME_CHANGES = [
+  'The build replaces the tool page title (upstream names tools.sgraph.ai) with this site\'s own.',
+  'The build adds this site\'s header, footer, link-preview tags and /assets/frame.css to the tool page.',
+  'This site writes its own _common/js/build-info.js (the version line the tool page shows); upstream makes that file at deploy time.',
+];
+function changesHtml() {
+  const vj = JSON.parse(readFileSync('vendor/vendor.json', 'utf8'));
+  const vm = JSON.parse(readFileSync('vendor/MANIFEST.json', 'utf8'));
+  const dashes = vm.files.reduce((n, f) => n + f.changes.reduce((m, c) => m + (Number((c.match(/^(\d+) em dash/) || [])[1]) || 0), 0), 0);
+  const items = [
+    ...(vj.edits || []).map((e) => `In <code>${esc(e.file)}</code>: ${esc(e.why)}.`),
+    ...(vj.libraries || []).map((l) => `Served from this site instead of a CDN: ${esc(l.name)} ${esc(l.version)} (${esc(l.licence)}).`),
+    ...(dashes ? [`${dashes} em dashes in the code and text are shown as " - ".`] : []),
+    ...FRAME_CHANGES.map(esc),
+    ...(cfg.css_fixes || []).map((f) => `In /assets/frame.css, loaded only on the tool page: ${esc(f)}.`),
+  ];
+  return `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul><p>Each vendored file's hash before and after is in <a href="${repo}/blob/dev/vendor/MANIFEST.json">vendor/MANIFEST.json</a>; the validator checks them on every build.</p>`;
+}
+const tokens = (t) => t.replaceAll('{{DOMAIN}}', cfg.domain).replaceAll('{{REPO}}', repo).replaceAll('{{HUB}}', cfg.hub || '');
+
 // The request list recorded by scripts/privacy-check.mjs, for the How to check page.
 function requestsHtml() {
   if (!existsSync('data/requests.json')) return '<p>Not yet recorded.</p>';
@@ -75,7 +97,9 @@ ${req.pages.map((p) => `<h3>${esc(p.label || p.page)}: ${p.ok ? 'pass' : 'FAIL'}
 }
 
 for (const p of pages) {
-  const body = md(p.body.replace('{{REQUESTS}}', '\u0000REQ\u0000')).replace(/<p>\u0000REQ\u0000<\/p>/, requestsHtml());
+  const body = md(tokens(p.body).replace('{{REQUESTS}}', '\u0000REQ\u0000').replace('{{CHANGES}}', '\u0000CHG\u0000'))
+    .replace(/<p>\u0000REQ\u0000<\/p>/, requestsHtml()).replace(/<p>\u0000CHG\u0000<\/p>/, changesHtml());
+  if (/\{\{[A-Z]+\}\}/.test(body)) throw new Error(`content/${p.file}: unknown {{...}} marker`);
   const html = `<!doctype html>
 <html lang="en-GB">
 <head>

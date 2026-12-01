@@ -11,7 +11,7 @@ All of the work happens in one small JavaScript file, [sg-ssh.js](/core/ssh/v1/v
 
 ## Making the key
 
-The tool asks your browser's Web Crypto API for a new Ed25519 key pair: `crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])`. The browser makes the key from its own secure random number source. The tool then exports the public key (32 bytes) and the private key (in PKCS#8 form, from which it takes the 32-byte seed).
+The tool asks your browser's Web Crypto API for a new Ed25519 key pair: `crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify'])`. The tool then exports the public key (32 bytes) and the private key (in PKCS#8 form, from which it takes the 32-byte seed).
 
 ## Writing it in OpenSSH formats
 
@@ -25,4 +25,6 @@ Copy uses your browser's clipboard. Download makes the file in the page (a `Blob
 
 ## What we changed
 
-The page is copied from SGraph-AI__Tools at commit `a905a5c`. We removed the site header, which loaded from dev.sgraph.ai, and the upstream footer, and added this site's own header and footer. We show em dashes in the code as " - ". The full list, with a hash of every file before and after, is in [vendor/MANIFEST.json](https://github.com/AgentiCCells/AgentiCCells__Site__SSH-Keygen/blob/dev/vendor/MANIFEST.json).
+The tool is copied from SGraph-AI__Tools at commit `a905a5c`. Every change we made:
+
+{{CHANGES}}

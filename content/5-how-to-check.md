@@ -14,13 +14,13 @@ You do not need to trust us. Your browser can show you every request this site m
 1. Open [the tool](/en-gb/ssh-keygen/).
 2. Open the browser's developer tools (F12, or Cmd+Option+I on a Mac) and choose the **Network** tab. Tick **Disable cache** and reload the page.
 3. Select **Generate Key Pair**.
-4. Look at the list. Every request goes to `ssh-keygen.agenticcells.site`, and none is made when you select the button: the keys are made in the page.
+4. Look at the list. Every request goes to `{{DOMAIN}}`, and none is made when you select the button: the keys are made in the page.
 5. In the **Application** or **Storage** tab, look under Cookies: there are none.
 
 For a stronger check, load the tool, then switch off your network (or turn on flight mode) and make a key. It still works.
 
 ## What we recorded
 
-Before each release we load every page in a headless Chromium browser, make a key pair once, and record every request.
+Our privacy check loads every page in a headless Chromium browser, makes a key pair once, and records every request; it must pass before each release. The list below was recorded on the date shown.
 
 {{REQUESTS}}

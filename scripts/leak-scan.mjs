@@ -85,23 +85,25 @@ function highEntropy(line) {
   return false;
 }
 
-// Narrow allowlist: [path, kind, reason]. Keep each entry to one file and one kind.
+// Narrow allowlist: [path, kind, line pattern, reason]. Each entry is one file, one kind, and the exact
+// line it allows (the whole line must match), so the rest of the file is still scanned for that kind.
 const ALLOW = [
-  // The vendored key formatter writes the OpenSSH private-key header line itself (a string literal at line 145);
-  // it holds no key. Source and built copy. conductor.tools@, 2026-12-01.
-  ['src/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', 'format header literal in the key formatter, no key'],
-  ['_site/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', 'built copy of the same file'],
-  // SHA-256 hashes (64 hex) of each vendored file, written by scripts/vendor.mjs and checked by the validator.
-  ['vendor/MANIFEST.json', 'long high-entropy string', 'sha256 hashes of vendored files'],
+  // The vendored key formatter writes the OpenSSH private-key header and footer lines itself (string literals,
+  // lines 145 and 147); they hold no key. Source and built copy. conductor.tools@, 2026-12-01.
+  ['src/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', /^\s*'-{5}(BEGIN|END) OPENSSH PRIVATE KEY-{5}',$/, 'format header literal, no key'],
+  ['_site/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', /^\s*'-{5}(BEGIN|END) OPENSSH PRIVATE KEY-{5}',$/, 'built copy of the same lines'],
+  // SHA-256 hashes of each vendored file, written by scripts/vendor.mjs and checked by the validator.
+  ['vendor/MANIFEST.json', 'long high-entropy string', /^\s*"(upstream|vendored)_sha256": "[0-9a-f]{64}",?$/, 'sha256 hash of a vendored file'],
 ];
-const allowed = (path, kind) => ALLOW.some(([p, k]) => p === path && k === kind);
+const allowed = (path, kind, text) => ALLOW.some(([p, k, re]) => p === path && k === kind && re.test(text));
 
 const PUBLIC_KEY_FILES = (p) => p === 'team/keys.json' || /^team\/keys\/[a-z0-9-]+\.json$/.test(p);
 
 // Returns a list of {line, kind} for one file's text. Never returns the match.
 export function scanText(path, text) {
   const found = [];
-  const add = (line, kind) => { if (!allowed(path, kind)) found.push({ line, kind }); };
+  const lines = text.split('\n');
+  const add = (line, kind) => { if (!allowed(path, kind, lines[line - 1] ?? '')) found.push({ line, kind }); };
   let body = text;
   if (PUBLIC_KEY_FILES(path)) {
     if (/private|passphrase|secret|seed/i.test(text)) add(0, 'public key file mentions a private part');

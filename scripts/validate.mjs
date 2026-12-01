@@ -12,6 +12,12 @@ const hype = /\b(revolutionary|cutting[- ]edge|seamless(?:ly)?|world[- ]class|ga
 const isTemplate = existsSync('.factory-template');
 if (!existsSync('_site')) { console.error('FAILED: _site/ is not built: run node scripts/build.mjs'); process.exit(1); }
 const files = walk('_site');
+// A fragment is a vendored component template (an .html file under components/, listed in vendor/MANIFEST.json,
+// with no <html> element) that its script fetches and inserts. Every other .html file is a page and gets every
+// page check. Fragments get the wording, third-party and link checks (conductor.tools@, 2026-12-01; reviewer finding 1).
+let vendoredFragments = new Set();
+try { vendoredFragments = new Set(JSON.parse(readFileSync('vendor/MANIFEST.json', 'utf8')).files.map((v) => v.path).filter((p) => /^\/components\/.+\.html$/.test(p))); } catch {}
+const isFragment = (f, s) => f.endsWith('.html') && vendoredFragments.has(f.slice('_site'.length)) && !/<html[\s>]/i.test(s);
 for (const f of [...files, 'hub.json', 'README.md']) {
   if (!existsSync(f) || !/\.(html|js|css|json|md)$/.test(f)) continue;
   const s = readFileSync(f, 'utf8');
@@ -20,12 +26,16 @@ for (const f of [...files, 'hub.json', 'README.md']) {
     const m = line.match(hype); if (m) fail(`${f}:${i + 1}: hype word "${m[0]}"`);
     if (!isTemplate && /__SITE_[A-Z]+__/.test(line)) fail(`${f}:${i + 1}: template placeholder left in a seeded site`);
   });
-  // A page is an .html file with an <html> element. A fragment (a component's template, fetched by its script)
-  // gets the wording, script and stylesheet checks, but not the page checks (conductor.tools@, 2026-12-01).
-  const isPage = f.endsWith('.html') && /<html[\s>]/i.test(s);
-  if (f.endsWith('.html') && !isPage) {
+  const fragment = isFragment(f, s);
+  const isPage = f.endsWith('.html') && !fragment;
+  if (fragment) {
     for (const m of s.matchAll(/<script[^>]+src="([^"]+)"/g)) if (/^(https?:)?\/\//.test(m[1])) fail(`${f}: third-party script ${m[1]}`);
     for (const m of s.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)) if (/^(https?:)?\/\//.test(m[1])) fail(`${f}: third-party stylesheet ${m[1]}`);
+    for (const m of s.matchAll(/(?:href|src)="([^"#?]+)/g)) {
+      const u = m[1]; if (/^(https?:|mailto:|data:|\/\/)/.test(u)) continue;
+      const target = u.startsWith('/') ? join('_site', u) : join(dirname(f), u);
+      if (!existsSync(target) && !existsSync(join(target, 'index.html'))) fail(`${f}: broken link ${u}`);
+    }
   }
   if (isPage) {
     if (!/<title[^>]*>[^<]+<\/title>/.test(s)) fail(`${f}: no <title>`);
@@ -55,7 +65,7 @@ try {
 // Every page carries the no-tracking statement and a share card (brief, 19 Nov 2026).
 for (const f of files.filter((x) => x.endsWith('.html'))) {
   const s = readFileSync(f, 'utf8');
-  if (!/<html[\s>]/i.test(s)) continue;
+  if (isFragment(f, s)) continue;
   if (!s.includes('No tracking, no analytics, no third-party scripts, no cookies, no ads.')) fail(`${f}: no no-tracking statement`);
   if (!/<meta property="og:image" content="[^"]+share-card\.png"/.test(s)) fail(`${f}: no share card`);
   for (const k of ['og:title', 'og:description', 'og:url', 'og:image:alt']) if (!new RegExp(`<meta property="${k}" content="[^"]+"`).test(s)) fail(`${f}: no ${k}`);
@@ -80,7 +90,7 @@ try {
 try {
   const cfg = JSON.parse(readFileSync('site.config.json', 'utf8'));
   const req = JSON.parse(readFileSync('data/requests.json', 'utf8'));
-  const pages = files.filter((x) => x.endsWith('index.html') && /<html[\s>]/i.test(readFileSync(x, 'utf8'))).map((x) => x.slice('_site'.length).replace(/index\.html$/, ''));
+  const pages = files.filter((x) => x.endsWith('index.html') && !isFragment(x, readFileSync(x, 'utf8'))).map((x) => x.slice('_site'.length).replace(/index\.html$/, ''));
   if (!req.pages.some((r) => /used once/.test(r.label || ''))) fail('data/requests.json: no record of the tool used once');
   for (const p of pages) if (!req.pages.some((r) => r.page === p)) fail(`data/requests.json: no record for ${p}: run node scripts/privacy-check.mjs --write`);
   for (const r of req.pages) { if (!r.ok) fail(`data/requests.json: ${r.page} failed the privacy check`); for (const q of r.requests) if (new URL(q.url).host !== cfg.domain) fail(`data/requests.json: ${q.url} is not on ${cfg.domain}`); }

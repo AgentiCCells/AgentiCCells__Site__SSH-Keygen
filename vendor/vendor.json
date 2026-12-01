@@ -11,7 +11,6 @@
     "/_common/css/tools.css",
     "/_common/favicon.svg",
     "/_common/js/sg-tool-manifest.js",
-    "/components/tokens/v1/v1.0/v1.0.0/sg-tokens.css",
     "/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js"
   ],
   "edits": [
@@ -26,6 +25,18 @@
       "find": "    <script type=\"module\" src=\"/components/site-footer/v1/v1.0/v1.0.0/sg-site-footer.js\"></script>\n    <sg-site-footer\n        brand-desc=\"Free browser-based tools that run entirely on your device. No uploads, no servers, no tracking.\"\n        columns='[{\"title\":\"Tools\",\"links\":[{\"label\":\"SSH Key Generator\",\"href\":\"./\"},{\"label\":\"All Tools\",\"href\":\"/en-gb/\"}]},{\"title\":\"SGraph\",\"links\":[{\"label\":\"sgraph.ai\",\"href\":\"https://sgraph.ai/en-gb/\"},{\"label\":\"send.sgraph.ai\",\"href\":\"https://send.sgraph.ai\"},{\"label\":\"GitHub\",\"href\":\"https://github.com/the-cyber-boardroom/SGraph-AI__Tools\"}]}]'>\n    </sg-site-footer>\n",
       "replace": "",
       "why": "removed the upstream site footer; this site adds its own"
+    },
+    {
+      "file": "/en-gb/ssh-keygen/manifest.json",
+      "find": "      {\n        \"module\": \"sg-locale-picker\",\n        \"path\": \"/components/locale-picker/v1/v1.0/v1.0.1/sg-locale-picker.js\"\n      },\n      {\n        \"module\": \"sg-site-footer\",\n        \"path\": \"/components/site-footer/v1/v1.0/v1.0.0/sg-site-footer.js\"\n      },\n      {\n        \"module\": \"sg-site-header\",\n        \"path\": \"/components/site-header/v1/v1.0/v1.0.2/sg-site-header.js\"\n      },\n",
+      "replace": "",
+      "why": "removed three dependencies this site does not load (locale picker, site header, site footer), so the tool page lists only what it uses"
+    },
+    {
+      "file": "/en-gb/ssh-keygen/manifest.json",
+      "find": "Copy or download your keys instantly.",
+      "replace": "Copy or download your keys.",
+      "why": "removed the word \"instantly\" (the family style has no hype words)"
     }
   ]
 }

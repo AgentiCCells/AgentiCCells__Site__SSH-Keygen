@@ -5,5 +5,11 @@
   "card_line": "Ed25519 SSH keys made in your browser. No tracking.",
   "hub": "https://tools.agenticcells.site",
   "tool_page": "/en-gb/ssh-keygen/",
-  "upstream": { "source": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools", "commit": "a905a5cae8498d3f104234353b229c4c5c0af6e5" }
+  "upstream": {
+    "source": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools",
+    "commit": "a905a5cae8498d3f104234353b229c4c5c0af6e5"
+  },
+  "css_fixes": [
+    "the key fingerprint wraps at phone width (upstream it ran about 10px past a 375px screen)"
+  ]
 }
