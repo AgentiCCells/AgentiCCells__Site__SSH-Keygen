@@ -87,7 +87,12 @@ function highEntropy(line) {
 
 // Narrow allowlist: [path, kind, reason]. Keep each entry to one file and one kind.
 const ALLOW = [
-  // (none yet)
+  // The vendored key formatter writes the OpenSSH private-key header line itself (a string literal at line 145);
+  // it holds no key. Source and built copy. conductor.tools@, 2026-12-01.
+  ['src/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', 'format header literal in the key formatter, no key'],
+  ['_site/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js', 'private key block', 'built copy of the same file'],
+  // SHA-256 hashes (64 hex) of each vendored file, written by scripts/vendor.mjs and checked by the validator.
+  ['vendor/MANIFEST.json', 'long high-entropy string', 'sha256 hashes of vendored files'],
 ];
 const allowed = (path, kind) => ALLOW.some(([p, k]) => p === path && k === kind);
 

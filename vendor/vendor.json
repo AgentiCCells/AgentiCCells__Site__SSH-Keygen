@@ -1,0 +1,31 @@
+{
+  "about": "What this site vendors from SGraph-AI__Tools, and every change made to it. Read by scripts/vendor.mjs.",
+  "source": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools",
+  "commit": "a905a5cae8498d3f104234353b229c4c5c0af6e5",
+  "licence": "Apache-2.0",
+  "tool": "ssh-keygen",
+  "tool_page": "/en-gb/ssh-keygen/",
+  "files": [
+    "/en-gb/ssh-keygen/index.html",
+    "/en-gb/ssh-keygen/manifest.json",
+    "/_common/css/tools.css",
+    "/_common/favicon.svg",
+    "/_common/js/sg-tool-manifest.js",
+    "/components/tokens/v1/v1.0/v1.0.0/sg-tokens.css",
+    "/core/ssh/v1/v1.0/v1.0.0/sg-ssh.js"
+  ],
+  "edits": [
+    {
+      "file": "/en-gb/ssh-keygen/index.html",
+      "find": "    <script type=\"module\" src=\"https://dev.sgraph.ai/_common/js/components/sg-site-header/v1/v1.0/v1.0.6/sg-site-header.js\"></script>\n    <sg-site-header site=\"Send\">\n        <div slot=\"locale\" id=\"locale-picker\"></div>\n    </sg-site-header>\n",
+      "replace": "",
+      "why": "removed the site header loaded from dev.sgraph.ai (another host); this site adds its own"
+    },
+    {
+      "file": "/en-gb/ssh-keygen/index.html",
+      "find": "    <script type=\"module\" src=\"/components/site-footer/v1/v1.0/v1.0.0/sg-site-footer.js\"></script>\n    <sg-site-footer\n        brand-desc=\"Free browser-based tools that run entirely on your device. No uploads, no servers, no tracking.\"\n        columns='[{\"title\":\"Tools\",\"links\":[{\"label\":\"SSH Key Generator\",\"href\":\"./\"},{\"label\":\"All Tools\",\"href\":\"/en-gb/\"}]},{\"title\":\"SGraph\",\"links\":[{\"label\":\"sgraph.ai\",\"href\":\"https://sgraph.ai/en-gb/\"},{\"label\":\"send.sgraph.ai\",\"href\":\"https://send.sgraph.ai\"},{\"label\":\"GitHub\",\"href\":\"https://github.com/the-cyber-boardroom/SGraph-AI__Tools\"}]}]'>\n    </sg-site-footer>\n",
+      "replace": "",
+      "why": "removed the upstream site footer; this site adds its own"
+    }
+  ]
+}
